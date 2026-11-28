@@ -1,0 +1,6 @@
+checkpoints=54
+validation_runs=54
+epoch_rows=2088
+train_max=7954
+recomputed_test_MAE=19.989560120
+selected=tanh seed=42
