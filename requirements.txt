@@ -1,4 +1,7 @@
-numpy==2.3.5
-pandas==2.2.3
-matplotlib==3.10.8
-scikit-learn==1.8.0
+# Python 3.11+; install a platform-compatible PyTorch build (CPU or CUDA).
+# These broad ranges permit modern Python versions; exact original runtime is in results/full/protocol_and_test.json.
+torch>=2.2
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+matplotlib>=3.8

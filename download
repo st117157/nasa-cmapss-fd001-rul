@@ -1,0 +1,16 @@
+# Python cache and local environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+# Source data are distributed separately; results/full is intentionally tracked
+data/*.zip
+data/train_FD*.txt
+data/test_FD*.txt
+data/RUL_FD*.txt
+# Local re-runs (already verified historical data live under results/full)
+outputs/
+.DS_Store
+Thumbs.db
