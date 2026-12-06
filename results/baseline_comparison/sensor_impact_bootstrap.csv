@@ -1,0 +1,5 @@
+reference,alternative,mape_reduction_pp,paired_bootstrap_ci95_low_pp,paired_bootstrap_ci95_high_pp,n_nonzero_engines
+MLP:cycle,MLP:sensors,39.17714783196217,21.23522794402561,59.356226764554776,100
+MLP:cycle,MLP:sensors_cycle,39.75412721929774,24.268128365080777,57.59219083681341,100
+MLP:sensors,MLP:sensors_cycle,0.5769793873355694,-5.41488526246018,6.297802916240031,100
+Ridge:cycle,MLP:sensors_cycle,58.657047251004535,38.03542912911291,81.7544140254188,100

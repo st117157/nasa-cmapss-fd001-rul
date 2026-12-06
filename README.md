@@ -4,6 +4,25 @@
 
 > Это **очищенная PyTorch-версия** репозитория. Данные, отчёты и графики соответствуют 54 экспериментам, ранее выполненным на домашнем компьютере. При реорганизации файлов модели **не переобучались**, численные результаты не менялись.
 
+## Дополнительный контрольный эксперимент: Ridge против MLP
+
+**Проверен вклад датчиков относительно простого счётчика циклов.** Выполнено сравнение Ridge и MLP для трёх групп входов: `cycle`, `sensors` (рабочие условия + показания датчиков), `sensors_cycle`. В официальном тесте используются **только последние доступные записи 100 двигателей**. Разделение fit/validation выполнено по `engine_id`; в обучении не более 8 000 циклов, а подбор параметров не использует тестовые метки.
+
+| Модель | Входы | MAE, циклов | MAPE |
+|---|---|---:|---:|
+| Ridge | Только цикл | 31,21 | 93,58% |
+| Ridge | Датчики | 23,35 | 53,23% |
+| Ridge | Датчики + цикл | 23,63 | 55,06% |
+| MLP | Только цикл | 28,91 | 74,67% |
+| MLP | Датчики | 23,72 | 35,50% |
+| **MLP** | **Датчики + цикл** | **18,91** | **34,92%** |
+
+**Вывод:** использование датчиков снижает MAPE MLP с 74,67% до 35,50%. Добавление цикла улучшает MAE, но дополнительное снижение MAPE невелико. Подробные выводы, оговорки и графики находятся в [сравнительном исследовании](reports/BASELINE_COMPARISON.md) и [PDF-приложении](reports/BASELINE_COMPARISON.pdf).
+
+![MAE по диапазонам RUL](results/baseline_comparison/mae_by_rul_comparison.png)
+
+Для воспроизведения запустите `04_COMPARE_WINDOWS.bat` (полная версия, три seed) или `05_COMPARE_TEST_WINDOWS.bat` (быстрая проверка). Результаты сохраняются в `outputs/baselines/`, а проверенные таблицы — в `results/baseline_comparison/`.
+
 ## Основные результаты
 
 - 54 полных обучения: **18 конфигураций × 3 seed (17, 42, 73)**.
@@ -16,28 +35,33 @@
 
 ```text
 nasa-cmapss-fd001-rul/
-├── run_research.py                    # Полное обучение на PyTorch
-├── 01_INSTALL_WINDOWS.bat             # Установка зависимостей Windows
-├── 02_TEST_WINDOWS.bat                # Короткая проверка
-├── 03_FULL_WINDOWS.bat                # 54 обучения
+├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── data/README.md                     # Инструкция по получению данных
+├── run_research.py                # 54 PyTorch-эксперимента
+├── compare_baselines.py          # 6 сравнений Ridge/MLP
+├── 01_INSTALL_WINDOWS.bat
+├── 02_TEST_WINDOWS.bat
+├── 03_FULL_WINDOWS.bat
+├── 04_COMPARE_WINDOWS.bat
+├── 05_COMPARE_TEST_WINDOWS.bat
+├── data/
+│   └── README.md                 # Получение NASA C-MAPSS FD001
 ├── reports/
-│   ├── FINAL_RESEARCH_REPORT.pdf      # Итоговый отчёт, 9 стр., без реферата
-│   └── AUDIT.md                       # Проверка сохранённых результатов
+│   ├── FINAL_RESEARCH_REPORT.pdf # Общий отчёт (12 страниц, без реферата)
+│   ├── BASELINE_COMPARISON.pdf   # Отдельное сравнение (3 страницы)
+│   ├── BASELINE_COMPARISON.md
+│   └── AUDIT.md
 └── results/
-    ├── analysis/                      # Дополнительные графики для отчёта
+    ├── analysis/                 # Графики анализа PyTorch
+    ├── baseline_comparison/      # Метрики, прогнозы и графики Ridge/MLP
     └── full/
-        ├── checkpoints/              # 54 модели .pt
-        ├── validation_grid.csv       # Все 54 оценки
-        ├── validation_summary.csv    # Сводка по конфигурациям
-        ├── epoch_history.csv         # История по эпохам
+        ├── checkpoints/          # 54 модели PyTorch (.pt)
+        ├── validation_grid.csv
+        ├── validation_summary.csv
+        ├── epoch_history.csv
         ├── final_test_predictions.csv
-        ├── protocol_and_test.json    # Протокол, разбиения, тестовая оценка
-        ├── comparison.png
-        ├── training_dynamics.png
-        └── rul_caps.png
+        └── protocol_and_test.json
 ```
 
 ## Запуск на Windows
@@ -58,9 +82,27 @@ nasa-cmapss-fd001-rul/
 
 Для CPU **не требуется** видеокарта NVIDIA. PyTorch использует GPU автоматически, когда доступна совместимая CUDA-сборка. Проверить доступность можно командой `python -c "import torch;print(torch.cuda.is_available())"` в активированном окружении.
 
+
+### Отдельный запуск сравнения Ridge и MLP
+
+После установки зависимостей и размещения данных в `data/CMAPSSData.zip`:
+
+```powershell
+.\04_COMPARE_WINDOWS.bat
+```
+
+Быстрая проверка скрипта сравнения:
+
+```powershell
+.\05_COMPARE_TEST_WINDOWS.bat
+```
+
+Эти файлы записывают новые результаты в `outputs/baselines/` или `outputs/baselines_test/` и не изменяют сохранённые таблицы в `results/baseline_comparison/`.
+
+
 ## Научный отчёт и иллюстрации
 
-[Полный итоговый PDF-отчёт](reports/FINAL_RESEARCH_REPORT.pdf) · [Проверка результатов](reports/AUDIT.md)
+[Полный итоговый PDF-отчёт](reports/FINAL_RESEARCH_REPORT.pdf) · [Сравнение Ridge/MLP](reports/BASELINE_COMPARISON.pdf) · [Проверка результатов](reports/AUDIT.md)
 
 ![Сравнение конфигураций на валидации](results/full/comparison.png)
 
