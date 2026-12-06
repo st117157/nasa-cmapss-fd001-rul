@@ -1,0 +1,84 @@
+\documentclass[14pt,a4paper]{extarticle}
+\usepackage{fontspec}\setmainfont{Tinos}\usepackage[russian]{babel}
+\usepackage[left=30mm,right=15mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{microtype}\emergencystretch=3em
+\usepackage{setspace}\onehalfspacing\usepackage{indentfirst}\setlength{\parindent}{1.25cm}
+\usepackage{booktabs,longtable,array,float,caption,hyperref}\hypersetup{hidelinks}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\usepackage{titlesec}\titleformat{\section}{\bfseries}{\thesection}{.75em}{}\titleformat{\subsection}{\bfseries}{\thesubsection}{.75em}{}
+\begin{document}
+\begin{titlepage}\thispagestyle{empty}
+\begin{center}\textbf{САНКТ-ПЕТЕРБУРГСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ}\\Математико-механический факультет\end{center}
+\vspace{4cm}
+\begin{center}\textbf{РУКОВОДСТВО ПО ВОСПРОИЗВЕДЕНИЮ ЭКСПЕРИМЕНТОВ}\\[1cm]
+Прогноз остаточного ресурса авиационного двигателя\\NASA C-MAPSS FD001, вариант 12\\[0.5cm]
+Документация к программному проекту на PyTorch и Scikit-learn
+\end{center}
+\vfill
+\begin{flushright}Подготовлено к учебному исследованию\\Версия комплекта: декабрь 2026 г.\end{flushright}
+\vspace{2cm}\begin{center}Санкт-Петербург\\2026\end{center}
+\end{titlepage}
+\setcounter{page}{2}\tableofcontents\clearpage
+\section{Назначение и состав программного комплекса}
+Программный комплекс предназначен для прогнозирования остаточного ресурса (RUL) двигателей NASA C-MAPSS FD001 и изучения влияния архитектуры MLP, оптимизации и состава признаков на качество регрессии. Главный скрипт \texttt{run\_research.py} реализует 54 обучения PyTorch, а \texttt{compare\_baselines.py} обеспечивает шесть сочетаний Ridge/MLP с входами «цикл», «датчики», «датчики и цикл».
+
+Сохранённые результаты располагаются в папке \texttt{results/}, в её подразделах \texttt{full} и \texttt{baseline\_comparison}. Научный отчёт и описание эксперимента помещены в папку \texttt{reports/}. Исходные данные NASA не включаются в опубликованный архив.
+
+\section{Требования к среде выполнения}
+Рекомендуемая среда: Windows 10/11, Python 3.11 или 3.12, PowerShell либо стандартная командная строка. Нужные библиотеки перечислены в \texttt{requirements.txt}: \texttt{torch}, \texttt{numpy}, \texttt{pandas}, \texttt{scikit-learn}, \texttt{matplotlib}. Наличие NVIDIA GPU не обязательно; при отсутствии совместимой CUDA программа работает на CPU. Совместимость конкретной версии PyTorch с установленным Python следует проверять при установке.
+
+\section{Подготовка исходных данных}
+Получить архив \texttt{CMAPSSData.zip} из источника NASA. Поместить архив по пути \texttt{data/CMAPSSData.zip}; распаковка не требуется. Внутри должны быть \texttt{train\_FD001.txt}, \texttt{test\_FD001.txt}, \texttt{RUL\_FD001.txt}. Не заменять официальные данные предварительно обработанными таблицами без документирования преобразований.
+
+\section{Запуск на Windows}
+\subsection{Рекомендуемый порядок}
+\begin{enumerate}
+\item Открыть корневую папку проекта в VS Code через «Файл --- Открыть папку».
+\item Выполнить \texttt{01\_INSTALL\_WINDOWS.bat}: создаётся виртуальная среда \texttt{.venv} и устанавливаются зависимости.
+\item Запустить проверочный файл № 02. Проверить создание каталога с результатами \texttt{outputs/smoke/}.
+\item Выполнить \texttt{03\_FULL\_WINDOWS.bat} для серии из 54 запусков, если требуется повторить обучение.
+\item Для сравнения Ridge и MLP сначала выполнить проверку № 05, затем основной эксперимент № 04. Полные имена BAT-файлов приведены в корневом каталоге проекта и README.
+\end{enumerate}
+Не запускать одновременно две полные серии в одной папке результатов. Скрипты сохраняют файлы в \texttt{outputs/}, а уже опубликованные значения находятся в \texttt{results/}.
+
+\subsection{Команды из PowerShell}
+Запуск из корня проекта после установки окружения (символ обратной кавычки означает продолжение команды в PowerShell):
+\begin{quote}\ttfamily\footnotesize
+.\textbackslash .venv\textbackslash Scripts\textbackslash python.exe\\
+run\_research.py --profile full --epochs 150 `\\
+--seeds 17 42 73 `\\
+--data data/CMAPSSData.zip `\\
+--out outputs/full
+\end{quote}
+\begin{quote}\ttfamily\footnotesize
+.\textbackslash .venv\textbackslash Scripts\textbackslash python.exe\\
+compare\_baselines.py `\\
+--data data/CMAPSSData.zip `\\
+--out outputs/baselines `\\
+--seeds 17 42 73 --epochs 150
+\end{quote}
+Для непосредственно исполняемого варианта без ручного переноса строк рекомендуется запускать предусмотренные BAT-файлы. Если PowerShell сообщает, что BAT-файл не найден, проверить текущую папку командой \texttt{Get-Location}.
+
+\section{Описание выходных файлов}
+\begin{longtable}{p{0.43\textwidth}p{0.48\textwidth}}\toprule Файл/каталог & Назначение\\\midrule\endhead
+\texttt{validation\_grid.csv} & Строки всех конфигураций и seed, валидационные ошибки\\
+\texttt{validation\_summary.csv} & Средние значения по трём разбиениям\\
+\texttt{epoch\_history.csv} & История MSE/MAE и градиентов по эпохам\\
+\texttt{final\_test\_predictions.csv} & Прогнозы последнего цикла на официальном тесте\\
+\texttt{test\_metrics.csv} & Шесть тестовых оценок сравнения Ridge/MLP\\
+\texttt{sensor\_impact\_bootstrap.csv} & Интервалы изменения MAPE при замене признаков\\
+\texttt{checkpoints/*.pt} & Веса 54 сохранённых нейронных сетей\\
+\texttt{protocol*.json} & Параметры, разбиения и диагностические сведения\\\bottomrule
+\end{longtable}
+
+\section{Правила интерпретации}
+Не использовать длину будущей тестовой траектории как признак. В официальном FD001 тестовые метки относятся исключительно к \emph{последней} доступной записи двигателя. MAPE корректна только для $RUL>0$; при нулевой цели наблюдение исключается из MAPE с указанием числа исключений. MAE и RMSE вычисляются по полному набору наблюдений.
+
+Результаты двух исследований не смешиваются: 54 запуска характеризуют процесс обучения MLP, а шесть сравнений характеризуют вклад сенсоров и номера цикла. Валидация применяется для выбора моделей; опубликованные тестовые показатели --- отдельная итоговая оценка на FD001.
+
+\section{Проверка воспроизводимости и ограничения}
+В архиве сохранены параметры и результаты выполненных экспериментов, однако побитное совпадение повторного обучения на иных версиях PyTorch и CPU/GPU не гарантируется. Для научной проверки сохранять код, seed, версии зависимостей, целочисленное разделение по двигателям и журнал ошибок по эпохам. Данные FD001 являются симуляционными; результаты не следует без дополнительной проверки переносить на реальные двигатели.
+
+\section*{Нормативные основания}\addcontentsline{toc}{section}{Нормативные основания}
+ГОСТ 7.32--2017 «Отчёт о научно-исследовательской работе. Структура и правила оформления»; ГОСТ Р 7.0.100--2018 «Библиографическая запись. Библиографическое описание». Данный документ выполнен по близким правилам оформления: лист A4, поля 30/15/20/20 мм, единый основной шрифт, полуторный интервал, нумерация страниц. Приоритет локальных требований кафедры сохраняется.
+\end{document}
